@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Tampermonkey MG
 // @namespace    https://github.com/MEGASAM24/tampermonkey-mg
-// @version      1.2.10
+// @version      1.2.11
 // @description  Tampermonkey MG
 // @match        *://panel-g.baselinker.com/*
 // @match        *://panel.baselinker.com/*
@@ -636,7 +636,8 @@
         paczkomaty: 'paczkomaty',
         inpostKurier: 'inpostkurier',
         inpostInternational: 'inpostinternational',
-        erli: 'erlipro'
+        erli: 'erlipro',
+        tiktok: 'tiktokshipping'
     };
 
     const TEMU_NK_COUNTRY_CODES = new Set(['RO', 'BG', 'HU']);
@@ -718,6 +719,7 @@
         if (/Amazon/i.test(source)) return [COURIER.blpaczka];
         if (/\(eBay\)/i.test(source)) return [COURIER.blpaczka];
         if (/erli/i.test(source)) return [COURIER.erli];
+        if (/\(TikTok Shop\)/i.test(source)) return [COURIER.tiktok];
         if (/\(Trendyol\)/i.test(source)) return [];
 
         return null;
