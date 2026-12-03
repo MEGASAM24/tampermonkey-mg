@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Tampermonkey MG
 // @namespace    https://github.com/MEGASAM24/tampermonkey-mg
-// @version      1.2.11
+// @version      1.2.12
 // @description  Tampermonkey MG
 // @match        *://panel-g.baselinker.com/*
 // @match        *://panel.baselinker.com/*
@@ -715,7 +715,7 @@
 
         if (source.includes('(Allegro)')) return [COURIER.allegro];
         if (source.includes('(Sklep int.)')) return [resolveSklepIntCourier()];
-        if (source.includes('(Kaufland)')) return [COURIER.blpaczka];
+        if (source.includes('(Kaufland)')) return [COURIER.furgonetka];
         if (/Amazon/i.test(source)) return [COURIER.blpaczka];
         if (/\(eBay\)/i.test(source)) return [COURIER.blpaczka];
         if (/erli/i.test(source)) return [COURIER.erli];
