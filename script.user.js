@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Tampermonkey MG
 // @namespace    https://github.com/MEGASAM24/tampermonkey-mg
-// @version      1.2.12
+// @version      1.2.13
 // @description  Tampermonkey MG
 // @match        *://panel-g.baselinker.com/*
 // @match        *://panel.baselinker.com/*
@@ -649,6 +649,10 @@
     let temuPlServiceOrderId = null;
     let packagesModeAttempts = 0;
     let packagesModeOrderId = null;
+    let ageReturnNoticeDismissed = false;
+    let ageReturnFormWasOpen = false;
+
+    const AGE_RETURN_MESSAGE = 'Załącz dokument zwrotny :))';
 
     const TEMU_PL_INPOST_AFTER = { hour: 11, minute: 0 };
 
@@ -914,12 +918,93 @@
         });
     }
 
+    function hideAgeReturnNotice() {
+        document.getElementById('mg-age-return-notice')?.remove();
+    }
+
+    function showAgeReturnNotice() {
+        if (document.getElementById('mg-age-return-notice')) return;
+
+        const notice = document.createElement('div');
+        notice.id = 'mg-age-return-notice';
+        notice.style.cssText = [
+            'position:fixed',
+            'top:56px',
+            'left:50%',
+            'transform:translateX(-50%)',
+            'z-index:100002',
+            'background:#1d6fd8',
+            'color:#fff',
+            'padding:20px 32px',
+            'border-radius:18px',
+            'box-shadow:0 8px 28px rgba(0,0,0,.28)',
+            'font-family:system-ui,sans-serif',
+            'text-align:center',
+            'min-width:380px',
+            'max-width:90vw'
+        ].join(';');
+
+        const text = document.createElement('div');
+        text.textContent = AGE_RETURN_MESSAGE;
+        text.style.cssText = 'font-size:22px;font-weight:700;line-height:1.3';
+
+        const ok = document.createElement('button');
+        ok.type = 'button';
+        ok.textContent = 'OK';
+        ok.style.cssText = [
+            'margin-top:16px',
+            'padding:12px 42px',
+            'border:none',
+            'border-radius:999px',
+            'background:#fff',
+            'color:#1d6fd8',
+            'font-size:20px',
+            'font-weight:700',
+            'cursor:pointer'
+        ].join(';');
+
+        ok.addEventListener('click', () => {
+            ageReturnNoticeDismissed = true;
+            notice.remove();
+        });
+
+        notice.appendChild(text);
+        notice.appendChild(ok);
+        document.body.appendChild(notice);
+    }
+
+    function applyAgeReturnNotice() {
+        const formOpen = isCourierFormOpen();
+        const needsNotice = /dla produktów z ograniczeniami wiekowymi/i.test(getDeliveryMethodText());
+
+        if (!formOpen) {
+            ageReturnFormWasOpen = false;
+            ageReturnNoticeDismissed = false;
+            hideAgeReturnNotice();
+            return;
+        }
+
+        if (!needsNotice) {
+            hideAgeReturnNotice();
+            return;
+        }
+
+        if (!ageReturnFormWasOpen) {
+            ageReturnFormWasOpen = true;
+            ageReturnNoticeDismissed = false;
+        }
+
+        if (ageReturnNoticeDismissed) return;
+        showAgeReturnNotice();
+    }
+
     function scheduleCourierFilter() {
         clearTimeout(courierFilterTimer);
         courierFilterTimer = setTimeout(() => {
             applyCourierFilter();
             applyTemuPlInpostService();
             applySeparatePackagesMode();
+            applyAgeReturnNotice();
         }, 100);
     }
 
@@ -971,6 +1056,9 @@
             temuPlServiceOrderId = null;
             packagesModeAttempts = 0;
             packagesModeOrderId = null;
+            ageReturnNoticeDismissed = false;
+            ageReturnFormWasOpen = false;
+            hideAgeReturnNotice();
             scheduleCourierFilter();
             if (!getApiToken()) {
                 showApiKeyModal();
